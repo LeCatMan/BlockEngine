@@ -6,9 +6,11 @@ layout (location = 1) in vec4 LocalColor;
 out vec4 VertexColor;
 
 uniform mat4 Transform;
+uniform mat4 View;
+uniform mat4 Projection;
 
 void main()
 {
-    gl_Position = Transform * vec4(LocalPosition, 1.0);
+    gl_Position = Projection * View * Transform * vec4(LocalPosition, 1.0);
     VertexColor = LocalColor;
 }

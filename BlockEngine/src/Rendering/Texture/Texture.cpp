@@ -306,7 +306,7 @@ BlockResult Texture2D::LoadEmbeddedTextureMesh2D(const char *VertexShaderSource,
 }
 
 
-void Texture2D::Draw(int WindowNumber, bool WireMode, Color color, FloatVector3 Position, FloatVector3 Rotation, FloatVector3 Scale)
+void Texture2D::Draw(int WindowNumber, BlockCamera Camera, bool WireMode, Color color, FloatVector3 Position, FloatVector3 Rotation, FloatVector3 Scale)
 {
     glm::mat4 Transform = glm::mat4(1.0f);
 
@@ -320,11 +320,14 @@ void Texture2D::Draw(int WindowNumber, bool WireMode, Color color, FloatVector3 
 
     if (WindowNumber <= count && WindowNumber >= 1)
     {
+        glEnable(GL_CULL_FACE);
         glfwMakeContextCurrent(Windows[WindowNumber - 1].Window);
         glUseProgram(Windows[WindowNumber - 1].Texture2DShader);
         glActiveTexture(GL_TEXTURE0);
         glUniform1i(glGetUniformLocation(Windows[WindowNumber - 1].Texture2DShader, "Texture"), 0);
         glUniformMatrix4fv(glGetUniformLocation(Windows[WindowNumber - 1].Texture2DShader, "Transform"), 1, GL_FALSE, glm::value_ptr(Transform));
+        glUniformMatrix4fv(glGetUniformLocation(Windows[WindowNumber - 1].Texture2DShader, "View"), 1, GL_FALSE, glm::value_ptr(Camera.GetView()));
+        glUniformMatrix4fv(glGetUniformLocation(Windows[WindowNumber - 1].Texture2DShader, "Projection"), 1, GL_FALSE, glm::value_ptr(Camera.GetProjection()));
         glBindTexture(GL_TEXTURE_2D, Texture);
         glUniform4f(glGetUniformLocation(Windows[WindowNumber - 1].Texture2DShader, "color"), color.r, color.g, color.b, color.a);
         glBindVertexArray(Windows[WindowNumber - 1].Texture2DVAO);

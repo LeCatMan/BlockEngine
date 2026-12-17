@@ -10,7 +10,7 @@
  */
 float BlockWindow::Aspect()
 {
-    return Height > 0 ? (float)Width / (float)Height : 1.0f;
+    return ViewportHeight > 0 ? (float)ViewportWidth / (float)ViewportHeight : 1.0f;
 }
 
 
@@ -49,14 +49,15 @@ void FrameBufferSizeCallback(GLFWwindow *Window, int WindowWidth, int WindowHeig
 }
 
 
-BlockResult BlockWindow::CreateWindow(int WindowWidth, int WindowHeight, const char *WindowTitle, int Exitkey, bool VSync, int ImageCount, GLFWimage *Image)
+BlockResult BlockWindow::CreateWindow(int WindowWidth, int WindowHeight, const char *WindowTitle, int Exitkey, bool VSync, bool FullScreen, int ImageCount, GLFWimage *Image, bool depth)
 {
     if (RenderingInitialized == BLOCK_SUCCESS_TRUE)
     {
         if (!Isloaded)
         {
             #pragma region load glad and glfw and make the window
-            Window = glfwCreateWindow(WindowWidth, WindowHeight, WindowTitle, Monitor, NULL);
+            Monitor = glfwGetPrimaryMonitor();
+            Window = glfwCreateWindow(WindowWidth, WindowHeight, WindowTitle, FullScreen ? Monitor : NULL, NULL);
             
             if (Window == NULL)
             {
@@ -85,8 +86,6 @@ BlockResult BlockWindow::CreateWindow(int WindowWidth, int WindowHeight, const c
             #pragma region set the fps and vsync
 
             glfwSetFramebufferSizeCallback(Window, FrameBufferSizeCallback);
-            
-            Monitor = glfwGetPrimaryMonitor();
 
             if (Monitor == NULL)
             {
@@ -117,6 +116,14 @@ BlockResult BlockWindow::CreateWindow(int WindowWidth, int WindowHeight, const c
             
             InitializeInput(Window);
             ExitKey = Exitkey;
+            glfwGetWindowSize(Window, &Width, &Height);
+            glfwGetFramebufferSize(Window, &ViewportWidth, &ViewportHeight);
+
+            if (Depth)
+            {
+                glEnable(GL_DEPTH_TEST);
+            }
+            
 
             rendering("Window initialized!");
             Isloaded = true;
@@ -156,17 +163,14 @@ BlockResult BlockWindow::WindowShouldClose()
 void BlockWindow::UpdateWindow()
 {
     glfwMakeContextCurrent(Window);
-    glfwGetFramebufferSize(Window, &Width, &Height);
+    glfwGetFramebufferSize(Window, &ViewportWidth, &ViewportHeight);
+    glfwGetWindowSize(Window, &Width, &Height);
     UpdateAudio();
     UpdateInput(Window); 
-    glfwSwapBuffers(Window); // Swaps the front and back buffers of the specified window.
+    glfwSwapBuffers(Window);
     if (KeyEvent(ExitKey, BLOCK_PRESS))
     {
         glfwSetWindowShouldClose(Window, GLFW_TRUE);
-    }
-    if (WindowShouldClose())
-    {
-        CloseWindow();
     }
 }
 
@@ -201,7 +205,7 @@ BlockResult BlockWindow::SetBackgroundColor(Color color)
         {
             glfwMakeContextCurrent(Window);
             glClearColor((color.r), (color.g), (color.b), (color.a));
-            glClear(GL_COLOR_BUFFER_BIT);
+            glClear(Depth ? GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT : GL_COLOR_BUFFER_BIT);
             return BLOCK_SUCCESS_TRUE;
         }
         else
@@ -270,6 +274,37 @@ BlockWindow::~BlockWindow()
         warning("Cannot close the window because the rendering engine is not Initialized");
         return;
     }
+}
+
+
+void BlockWindow::LimitFPS(double TargetFPS)
+{
+    const double FrameTime = 1.0 / TargetFPS;
+
+    double Remaining = FrameTime - (glfwGetTime() - LastFrameStart);
+    if (Remaining > 0.002)
+    {
+        std::this_thread::sleep_for(std::chrono::duration<double>(Remaining - 0.001));
+    }
+    while (glfwGetTime() - LastFrameStart < FrameTime) {}
+
+    const double Now = glfwGetTime();
+    Delta = static_cast<float>(Now - LastFrameStart);
+    LastFrameStart = Now;
+}
+
+
+double BlockWindow::GetFPS()
+{
+    double now = glfwGetTime();
+    double delta = now - FpsLastTime;   // time of ONE full frame
+    FpsLastTime = now;
+
+    if (delta > 0.0)
+    {
+        FPS = 1.0 / delta;
+    }
+    return FPS;
 }
 
 

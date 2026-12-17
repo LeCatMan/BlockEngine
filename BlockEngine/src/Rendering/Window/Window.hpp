@@ -1,5 +1,6 @@
 #pragma once
 
+
 #include "../../../external/glad/include/glad/glad.h"
 #include "../../../external/glfw-3.5.1/include/GLFW/glfw3.h"
 #include "../../Debugger/Logger/Logger.hpp"
@@ -9,7 +10,9 @@
 #include "../RenderingEngine/RenderingEngine.hpp"
 #include "../Color/Color.hpp"
 #include "../RenderingUtilities.hpp"
-
+#include <thread>
+#include <chrono>
+#include "../Camera/Camera.hpp"
 
 // this is a GLFWwindow and not a class please check the name before using because
 // you might use BlockWindow which is a class.
@@ -27,16 +30,26 @@ class BlockWindow
 {
 private:
     bool Isloaded = false;
+    bool Depth = false;
 protected:
     void framebuffersizecallback(GLFWwindow *Window, int WindowWidth, int WindowHeight);
 public:
-    int ExitKey = BLOCK_KEY_ESCAPE;
-    Blockwindow *Window = nullptr;
+    
+
+    int ExitKey           = BLOCK_KEY_ESCAPE;
+    Blockwindow *Window   = nullptr;
     BlockMonitor *Monitor = nullptr;
-    int Width = 0, Height = 0;
+    int ViewportWidth     = 0;
+    int ViewportHeight    = 0;
+    int Width             = 0;
+    int Height            = 0;
+    double FPS            = 0;
+    double LastFrameStart = 0;
+    double FpsLastTime    = 0.0;
+    float Delta           = 0.0f;
     float Aspect();
 
-    BlockResult CreateWindow(int WindowWidth, int WindowHeight, const char *WindowTitle, int Exitkey, bool VSync, int ImageCount, GLFWimage *Image);
+    BlockResult CreateWindow(int WindowWidth, int WindowHeight, const char *WindowTitle, int Exitkey, bool VSync, bool FullScreen, int ImageCount, GLFWimage *Image, bool depth);
     BlockResult CloseWindow();
     BlockResult WindowShouldClose();
     void UpdateWindow();
@@ -79,7 +92,11 @@ public:
     {
         glfwRestoreWindow(Window);
     }
-
+    void SetWindowDepth(bool Value)
+    {
+        Depth = Value;
+    }
+    void LimitFPS(double TargetFPS);
 
     // Get
     const char *GetWindowTitle()
@@ -114,7 +131,15 @@ public:
             *Y = 0.0;   // give callers a defined value instead of leaving them untouched
         }
     }
-
+    double GetFPS();
+    bool GetWindowDepth()
+    {
+        return Depth;
+    }
+    bool GetWindowState()
+    {
+        return Isloaded;
+    }
 
     // Show/Hide
     void HideWindow()
@@ -136,7 +161,7 @@ public:
     BlockWindow& operator=(const BlockWindow&) = delete;
     BlockWindow(BlockWindow&&) = delete;
     BlockWindow& operator=(BlockWindow&&) = delete;
-    friend void FrameBufferSizeCallback(GLFWwindow *window, int WindowWidth, int WindowHeight);
+    friend void FrameBufferSizeCallback(GLFWwindow *Window, int WindowWidth, int WindowHeight);
 };
 
 

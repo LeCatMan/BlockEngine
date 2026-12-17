@@ -4,6 +4,7 @@
 #include "../../../external/glfw-3.5.1/include/GLFW/glfw3.h"
 #include "../../Debugger/Utilities/BlockResult.hpp"
 #include "../Color/Color.hpp"
+#include "../Camera/Camera.hpp"
 
 using Blockwindow = GLFWwindow;
 
@@ -59,7 +60,7 @@ public:
     BlockResult LoadTextureMesh2D(const char *VertexShaderPath, const char *FragmentShaderPath, const float *Vertices, size_t VerticesSize, const unsigned int *MeshIndices, size_t MeshIndicesSize, size_t MeshIndicesArraySize, bool PerVertexColor, BlockTextureFlags TextureBorder, Color TextureBorderColor, Color color, Blockwindow **Window, int WindowCount);
     BlockResult LoadEmbeddedTextureMesh2D(const char *VertexShaderPath, const char *FragmentShaderPath, const float *Vertices, size_t VerticesSize, const unsigned int *MeshIndices, size_t MeshIndicesSize, size_t MeshIndicesArraySize, bool PerVertexColor, BlockTextureFlags TextureBorder, Color TextureBorderColor, Color color, Blockwindow **Window, int WindowCount);
 
-    void Draw(int WindowNumber, bool WireMode, Color color, FloatVector3 Position, FloatVector3 Rotation, FloatVector3 Scale);
+    void Draw(int WindowNumber, BlockCamera Camera, bool WireMode, Color color, FloatVector3 Position, FloatVector3 Rotation, FloatVector3 Scale);
 
     BlockResult UnloadTexture2D();
     BlockResult UnloadTextureMesh2D();

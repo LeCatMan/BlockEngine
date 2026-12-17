@@ -1,8 +1,12 @@
 #version 330 core
 
-layout (location = 0) in vec3 aPos;
+layout (location = 0) in vec3 LocalPosition;
+
+uniform mat4 Transform;
+uniform mat4 View;
+uniform mat4 Projection;
 
 void main()
 {
-    gl_Position = vec4(aPos, 1.0);
+    gl_Position = Projection * View * Transform * vec4(LocalPosition, 1.0);
 }

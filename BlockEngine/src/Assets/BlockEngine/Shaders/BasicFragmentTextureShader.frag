@@ -10,5 +10,8 @@ uniform vec4 color;
 
 void main()
 {
-    FragColor = texture(Texture, TextureCoordinates) * vec4(VertexColor, 1.0f) * color;
+    vec4 Sampled = texture(Texture, TextureCoordinates);
+    FragColor = Sampled * vec4(VertexColor, 1.0) * color;
+
+    if (FragColor.a < 0.1){discard;}
 }

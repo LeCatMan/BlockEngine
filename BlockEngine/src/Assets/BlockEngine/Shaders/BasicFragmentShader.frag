@@ -7,4 +7,5 @@ uniform vec4 color;
 void main()
 {
     FragColor = color;
+    if (color.a < 0.1) discard;
 }

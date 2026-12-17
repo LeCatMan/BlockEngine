@@ -1,0 +1,7 @@
+@SolidClass = block_entity : "Block Engine Entity"
+[
+    name(string) : "Name" : ""
+    type(string) : "Type" : ""
+    origin(origin) : "Origin" : "0 0 0"
+    position(position) : "Position" : "0 0 0"
+]

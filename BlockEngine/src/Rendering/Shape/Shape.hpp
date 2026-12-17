@@ -8,6 +8,7 @@
 #include "../../Assets/BlockEngine/BasicShapes/BasicShapes.hpp"
 #include "../../Assets/BlockEngine/GeneratedAssets/GeneratedAssets.hpp"
 #include "../Color/Color.hpp"
+#include "../Camera/Camera.hpp"
 
 // ########################
 // #          2D          #
@@ -41,7 +42,7 @@ public:
 
     BlockResult LoadEmbeddedShape2D(const char *VertexShaderPath, const char *FragmentShaderPath, const float *Vertices, size_t VerticesSize, const unsigned int *ShapeIndices, size_t ShapeIndicesSize, size_t ShapeIndicesArraySize, bool PerVertexColor, Color color, Blockwindow **Window, int WindowCount);
 
-    void DrawShape2D(int WindowNumber, bool WireMode, Color color, FloatVector3 Position, FloatVector3 Rotation, FloatVector3 Scale);
+    void DrawShape2D(int WindowNumber, BlockCamera Camera, bool WireMode, Color color, FloatVector3 Position, FloatVector3 Rotation, FloatVector3 Scale);
 
     BlockResult UnloadShape2D();
 
@@ -84,9 +85,9 @@ public:
         }
     }
 
-    void Draw(int WindowNumber, bool WireMode, Color color, FloatVector3 Position, FloatVector3 Rotation, FloatVector3 Scale)
+    void Draw(int WindowNumber, BlockCamera Camera, bool WireMode, Color color, FloatVector3 Position, FloatVector3 Rotation, FloatVector3 Scale)
     {
-        DrawShape2D(WindowNumber, WireMode, color, Position, Rotation, Scale);
+        DrawShape2D(WindowNumber, Camera, WireMode, color, Position, Rotation, Scale);
     }
 
     BlockResult Unload()
@@ -130,9 +131,9 @@ public:
         }
     }
 
-    void Draw(int WindowNumber, bool WireMode, Color color, FloatVector3 Position, FloatVector3 Rotation, FloatVector3 Scale)
+    void Draw(int WindowNumber, BlockCamera Camera, bool WireMode, Color color, FloatVector3 Position, FloatVector3 Rotation, FloatVector3 Scale)
     {
-        DrawShape2D(WindowNumber, WireMode, color, Position, Rotation, Scale);
+        DrawShape2D(WindowNumber, Camera, WireMode, color, Position, Rotation, Scale);
     };
 
     BlockResult Unload()

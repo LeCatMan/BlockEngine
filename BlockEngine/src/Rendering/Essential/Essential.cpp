@@ -346,3 +346,18 @@ BlockResult DestroyShader(unsigned int Shader)
 }
 
 
+// ========================
+// |    Clip Rendering    |
+// ========================
+
+
+BlockResult Clip(int Type, float Near, float Far)
+{
+
+}
+
+
+
+
+
+

@@ -8,4 +8,5 @@ uniform vec4 color;
 void main()
 {
     FragColor = VertexColor * color;
+    if (FragColor.a < 0.1) discard;
 }

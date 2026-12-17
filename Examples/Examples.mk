@@ -11,9 +11,14 @@ ROOT_DIR := $(abspath $(EXAMPLES_DIR)/..)
 ENGINE_DIR := $(ROOT_DIR)/BlockEngine
 BUILD_DIR := $(EXAMPLES_DIR)/.build
 
+# Change this to your real FreeType folder name.
+FT_DIR := $(ENGINE_DIR)/external/freetype-2.x.x
+FT_WIN_LIB := $(FT_DIR)/build-win/libfreetype.a
+
 CPPFLAGS = -I"$(ENGINE_DIR)/src" \
            -I"$(ENGINE_DIR)/external/glad/include" \
-           -I"$(ENGINE_DIR)/external/glfw-3.5.1/include"
+           -I"$(ENGINE_DIR)/external/glfw-3.5.1/include" \
+           -I"$(FT_DIR)/include"
 
 CXXFLAGS = -O2
 CFLAGS = -O2
@@ -24,12 +29,12 @@ WIN_DEBUG_CFLAGS = -O0 -g
 
 LDFLAGS =
 LDLIBS =
-LINUX_LIBS = -lGL -lglfw -ldl -lm -lcrypto
+LINUX_LIBS = -lGL -lglfw -ldl -lm -lcrypto -lfreetype
 
 GLFW_WIN_DIR = $(ENGINE_DIR)/external/glfw-3.5.1/build-win/src
 GLFW_WIN_LIB = $(GLFW_WIN_DIR)/libglfw3.a
-WIN_LDFLAGS = -L"$(GLFW_WIN_DIR)"
-WIN_LIBS = -lglfw3 -lopengl32 -lgdi32 -luser32 -lshell32 -lwinmm \
+WIN_LDFLAGS = -L"$(GLFW_WIN_DIR)" -L"$(FT_DIR)/build-win"
+WIN_LIBS = -lglfw3 -lfreetype -lopengl32 -lgdi32 -luser32 -lshell32 -lwinmm \
            -static-libgcc -static-libstdc++
 
 # Compile the engine, excluding BlockEngine.cpp.
@@ -50,6 +55,17 @@ WIN_DEBUG_GLAD_OBJ = $(BUILD_DIR)/windows-debug/glad.o
 .DEFAULT_GOAL := all
 
 .PHONY: all linux run run-multi windows run-windows windows-debug run-windows-debug clean
+
+# FreeType for Windows (built once with MinGW).
+$(FT_WIN_LIB):
+	cmake -S "$(FT_DIR)" -B "$(FT_DIR)/build-win" \
+		-DCMAKE_SYSTEM_NAME=Windows \
+		-DCMAKE_C_COMPILER=x86_64-w64-mingw32-gcc \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DBUILD_SHARED_LIBS=OFF \
+		-DFT_DISABLE_ZLIB=ON -DFT_DISABLE_BZIP2=ON -DFT_DISABLE_PNG=ON \
+		-DFT_DISABLE_HARFBUZZ=ON -DFT_DISABLE_BROTLI=ON
+	cmake --build "$(FT_DIR)/build-win"
 
 # Linux engine objects.
 $(LINUX_OBJ_DIR)/%.o: $(ENGINE_DIR)/src/%.cpp
@@ -115,7 +131,7 @@ linux: all
 
 
 # Build all Windows release examples.
-windows: $(WIN_OBJ) $(WIN_GLAD_OBJ) $(GLFW_WIN_LIB)
+windows: $(WIN_OBJ) $(WIN_GLAD_OBJ) $(GLFW_WIN_LIB) $(FT_WIN_LIB)
 	@set -e; \
 	shopt -s nullglob; \
 	dirs=("$(EXAMPLES_DIR)"/*/); \
@@ -140,7 +156,7 @@ windows: $(WIN_OBJ) $(WIN_GLAD_OBJ) $(GLFW_WIN_LIB)
 
 
 # Build all Windows debug examples.
-windows-debug: $(WIN_DEBUG_OBJ) $(WIN_DEBUG_GLAD_OBJ) $(GLFW_WIN_LIB)
+windows-debug: $(WIN_DEBUG_OBJ) $(WIN_DEBUG_GLAD_OBJ) $(GLFW_WIN_LIB) $(FT_WIN_LIB)
 	@set -e; \
 	shopt -s nullglob; \
 	dirs=("$(EXAMPLES_DIR)"/*/); \

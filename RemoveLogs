@@ -1,5 +1,4 @@
 #!/bin/bash
 cd "$(dirname "$0")" || exit 1
 
-shopt -s extglob nullglob
-rm -rf !(external)/Logs
+find . -type d -name external -prune -o -type d -name Logs -prune -exec rm -rf -- {} +

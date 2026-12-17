@@ -148,7 +148,7 @@ BlockResult Shape2D::LoadEmbeddedShape2D(const char *VertexShaderSource, const c
 }
 
 
-void Shape2D::DrawShape2D(int WindowNumber, bool WireMode, Color color, FloatVector3 Position, FloatVector3 Rotation, FloatVector3 Scale)
+void Shape2D::DrawShape2D(int WindowNumber, BlockCamera Camera, bool WireMode, Color color, FloatVector3 Position, FloatVector3 Rotation, FloatVector3 Scale)
 {
     glm::mat4 Transform = glm::mat4(1.0f);
 
@@ -162,9 +162,12 @@ void Shape2D::DrawShape2D(int WindowNumber, bool WireMode, Color color, FloatVec
 
     if (WindowNumber <= count && WindowNumber >= 1)
     {
+        glEnable(GL_CULL_FACE);
         glfwMakeContextCurrent(Windows[WindowNumber - 1].Window);
         glUseProgram(Windows[WindowNumber - 1].Shape2DShader);
         glUniformMatrix4fv(glGetUniformLocation(Windows[WindowNumber - 1].Shape2DShader, "Transform"), 1, GL_FALSE, glm::value_ptr(Transform));
+        glUniformMatrix4fv(glGetUniformLocation(Windows[WindowNumber - 1].Shape2DShader, "View"), 1, GL_FALSE, glm::value_ptr(Camera.GetView()));
+        glUniformMatrix4fv(glGetUniformLocation(Windows[WindowNumber - 1].Shape2DShader, "Projection"), 1, GL_FALSE, glm::value_ptr(Camera.GetProjection()));
         glUniform4f(glGetUniformLocation(Windows[WindowNumber - 1].Shape2DShader, "color"), color.r, color.g, color.b, color.a);
         glBindVertexArray(Windows[WindowNumber - 1].Shape2DVAO);
         glPolygonMode(GL_FRONT_AND_BACK, WireMode ? GL_LINE : GL_FILL);

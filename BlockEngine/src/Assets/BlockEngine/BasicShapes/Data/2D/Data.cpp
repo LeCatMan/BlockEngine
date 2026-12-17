@@ -49,7 +49,7 @@ const float TriangleVerticesColorUV[27] = {
 
 
 const unsigned int TriangleIndices[3] = {
-    0, 1, 2
+    0, 2, 1
 };
 
 
