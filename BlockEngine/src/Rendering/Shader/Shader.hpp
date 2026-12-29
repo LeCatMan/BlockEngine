@@ -1,10 +1,7 @@
 #pragma once
 
 
-#include "../../Debugger/Logger/Logger.hpp"
-#include "../../Debugger/Utilities/BlockResult.hpp"
-#include "../Shape/Shape.hpp"
-#include "../Texture/Texture.hpp"
+#include "../../Helpers/Utilities/BlockResult.hpp"
 
 class Shape2D;
 
@@ -21,9 +18,10 @@ class Shader2D
 private:
     char *vertexshadersource;
     char *fragmentshadersource;
-    unsigned int VertexShader;
-    unsigned int FragmentShader;
 public:
+
+    unsigned int VertexShaderID;
+    unsigned int FragmentShaderID;
 
     BlockResult CreateShader2D(const char *VertexShaderSourcePath, const char *FragmentShaderSourcePath);
 
@@ -36,8 +34,5 @@ public:
     Shader2D& operator=(const Shader2D&) = delete;
     Shader2D(Shader2D&&) = delete;
     Shader2D& operator=(Shader2D&&) = delete;
-
-    friend Shape2D;
-    friend Texture2D;
 };
 

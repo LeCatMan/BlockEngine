@@ -2,7 +2,7 @@
 
 #include "../../../external/glad/include/glad/glad.h"
 #include "../../../external/glfw-3.5.1/include/GLFW/glfw3.h"
-#include "../../Debugger/Utilities/BlockResult.hpp"
+#include "../../Helpers/Utilities/BlockResult.hpp"
 #include "../Color/Color.hpp"
 #include "../Camera/Camera.hpp"
 
@@ -35,44 +35,43 @@ BLOCK_LINEAR = GL_LINEAR
 
 } BlockTextureFlags;
 
-struct Texture2DTarget
+struct TextureTarget
 {
     Blockwindow *Window = nullptr;
-    unsigned int Texture2DVAO = 0, Texture2DVBO = 0, Texture2DEBO = 0, Texture2DShader = 0;
+    unsigned int TextureVAO = 0, TextureVBO = 0, TextureEBO = 0, TextureShader = 0;
 };
 
 
-class Texture2D
+class Texture
 {
 private:
-    unsigned int Texture = 0;
+    unsigned int TextureID = 0;
     size_t SizeOfMeshIndices = 0;
     bool IsMeshLoaded = false;
     bool IsLoaded = false;
-    std::vector<Texture2DTarget> Windows;
+    std::vector<TextureTarget> Windows;
     int count = 0;
 public:
 
-    BlockResult LoadTexture2D(const char *ImagePath, BlockTextureFlags MinifyFilter, BlockTextureFlags MagnifyingFilter, bool RGBA);
-    BlockResult LoadEmbeddedTexture2D(const char *ImageData, size_t ImageSize, BlockTextureFlags MinifyFilter, BlockTextureFlags MagnifyingFilter, bool RGBA);
+    BlockResult LoadTexture(const char *ImagePath, BlockTextureFlags MinifyFilter, BlockTextureFlags MagnifyingFilter, bool RGBA);
+    BlockResult LoadEmbeddedTexture(const char *ImageData, size_t ImageSize, BlockTextureFlags MinifyFilter, BlockTextureFlags MagnifyingFilter, bool RGBA);
     
     
-    BlockResult LoadTextureMesh2D(const char *VertexShaderPath, const char *FragmentShaderPath, const float *Vertices, size_t VerticesSize, const unsigned int *MeshIndices, size_t MeshIndicesSize, size_t MeshIndicesArraySize, bool PerVertexColor, BlockTextureFlags TextureBorder, Color TextureBorderColor, Color color, Blockwindow **Window, int WindowCount);
-    BlockResult LoadEmbeddedTextureMesh2D(const char *VertexShaderPath, const char *FragmentShaderPath, const float *Vertices, size_t VerticesSize, const unsigned int *MeshIndices, size_t MeshIndicesSize, size_t MeshIndicesArraySize, bool PerVertexColor, BlockTextureFlags TextureBorder, Color TextureBorderColor, Color color, Blockwindow **Window, int WindowCount);
+    BlockResult LoadTextureMesh(const char *VertexShaderPath, const char *FragmentShaderPath, const float *Vertices, size_t VerticesSize, const unsigned int *MeshIndices, size_t MeshIndicesSize, size_t MeshIndicesArraySize, bool PerVertexColor, BlockTextureFlags TextureBorder, Color TextureBorderColor, Color color, Blockwindow **Window, int WindowCount);
+    BlockResult LoadEmbeddedTextureMesh(const char *VertexShaderPath, const char *FragmentShaderPath, const float *Vertices, size_t VerticesSize, const unsigned int *MeshIndices, size_t MeshIndicesSize, size_t MeshIndicesArraySize, bool PerVertexColor, BlockTextureFlags TextureBorder, Color TextureBorderColor, Color color, Blockwindow **Window, int WindowCount);
 
     void Draw(int WindowNumber, BlockCamera Camera, bool WireMode, Color color, FloatVector3 Position, FloatVector3 Rotation, FloatVector3 Scale);
 
-    BlockResult UnloadTexture2D();
-    BlockResult UnloadTextureMesh2D();
-    ~Texture2D();
+    BlockResult UnloadTexture();
+    BlockResult UnloadTextureMesh();
+    ~Texture();
 
-    Texture2D() = default;
-    Texture2D(const Texture2D&) = delete;
-    Texture2D& operator=(const Texture2D&) = delete;
-    Texture2D(Texture2D&&) = delete;
-    Texture2D& operator=(Texture2D&&) = delete;
+    Texture() = default;
+    Texture(const Texture&) = delete;
+    Texture& operator=(const Texture&) = delete;
+    Texture(Texture&&) = delete;
+    Texture& operator=(Texture&&) = delete;
 
-    friend Shader2D;
 };
 
 

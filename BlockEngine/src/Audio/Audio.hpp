@@ -1,6 +1,6 @@
 #pragma once
 #include "../../external/miniaudio-0.11.25/miniaudio.h"
-#include "../Debugger/Debugger.hpp"
+#include "../Helpers/Helpers.hpp"
 #include <stdio.h>
 #include <vector>
 #include <math.h>

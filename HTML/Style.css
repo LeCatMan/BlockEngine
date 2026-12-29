@@ -8,7 +8,7 @@
 }
 
 
-.BackGround
+.Background
 {
     background-image: url("Block.png");
     background-repeat: repeat;
@@ -18,6 +18,9 @@
 .Title
 {
     position: relative;
-    margin-left: calc(50% - 512px);
+    margin-left: calc(50% - 512px + 30vw);
+    image-rendering: optimizeSpeed;
+    width: 45%;
+    height: 45%;
 }
 

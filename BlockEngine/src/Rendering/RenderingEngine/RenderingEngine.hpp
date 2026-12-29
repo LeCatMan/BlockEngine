@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../../Debugger/Utilities/Utilities.hpp"
+#include "../../Helpers/Utilities/Utilities.hpp"
 
 extern bool RenderingInitialized;
 

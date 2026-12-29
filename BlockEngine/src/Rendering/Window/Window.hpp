@@ -3,9 +3,9 @@
 
 #include "../../../external/glad/include/glad/glad.h"
 #include "../../../external/glfw-3.5.1/include/GLFW/glfw3.h"
-#include "../../Debugger/Logger/Logger.hpp"
+#include "../../Helpers/Logger/Logger.hpp"
 #include "../../Audio/Audio.hpp"
-#include "../../Debugger/Utilities/Utilities.hpp"
+#include "../../Helpers/Utilities/Utilities.hpp"
 #include "../../Inputs/Inputs.hpp"
 #include "../RenderingEngine/RenderingEngine.hpp"
 #include "../Color/Color.hpp"

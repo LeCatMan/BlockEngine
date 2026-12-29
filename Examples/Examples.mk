@@ -15,10 +15,19 @@ BUILD_DIR := $(EXAMPLES_DIR)/.build
 FT_DIR := $(ENGINE_DIR)/external/freetype-2.x.x
 FT_WIN_LIB := $(FT_DIR)/build-win/libfreetype.a
 
+# NEW: Assimp
+ASSIMP_DIR := $(ENGINE_DIR)/external/assimp
+ASSIMP_WIN_LIB := $(ASSIMP_DIR)/build-win/lib/libassimp.a
+
 CPPFLAGS = -I"$(ENGINE_DIR)/src" \
            -I"$(ENGINE_DIR)/external/glad/include" \
            -I"$(ENGINE_DIR)/external/glfw-3.5.1/include" \
            -I"$(FT_DIR)/include"
+
+# NEW: Windows also needs the bundled Assimp headers and the generated config.h.
+WIN_CPPFLAGS = $(CPPFLAGS) \
+               -I"$(ASSIMP_DIR)/include" \
+               -I"$(ASSIMP_DIR)/build-win/include"
 
 CXXFLAGS = -O2
 CFLAGS = -O2
@@ -29,12 +38,16 @@ WIN_DEBUG_CFLAGS = -O0 -g
 
 LDFLAGS =
 LDLIBS =
-LINUX_LIBS = -lGL -lglfw -ldl -lm -lcrypto -lfreetype
+# NEW: -lassimp (Linux: sudo apt install libassimp-dev)
+LINUX_LIBS = -lGL -lglfw -ldl -lm -lcrypto -lfreetype -lassimp
 
 GLFW_WIN_DIR = $(ENGINE_DIR)/external/glfw-3.5.1/build-win/src
 GLFW_WIN_LIB = $(GLFW_WIN_DIR)/libglfw3.a
-WIN_LDFLAGS = -L"$(GLFW_WIN_DIR)" -L"$(FT_DIR)/build-win"
-WIN_LIBS = -lglfw3 -lfreetype -lopengl32 -lgdi32 -luser32 -lshell32 -lwinmm \
+WIN_LDFLAGS = -L"$(GLFW_WIN_DIR)" -L"$(FT_DIR)/build-win" \
+              -L"$(ASSIMP_DIR)/build-win/lib" \
+              -L"$(ASSIMP_DIR)/build-win/contrib/zlib"
+WIN_LIBS = -lglfw3 -lfreetype -lassimp -lzlibstatic \
+           -lopengl32 -lgdi32 -luser32 -lshell32 -lwinmm -lshlwapi \
            -static-libgcc -static-libstdc++
 
 # Compile the engine, excluding BlockEngine.cpp.
@@ -67,6 +80,19 @@ $(FT_WIN_LIB):
 		-DFT_DISABLE_HARFBUZZ=ON -DFT_DISABLE_BROTLI=ON
 	cmake --build "$(FT_DIR)/build-win"
 
+# NEW: Assimp for Windows (built once with MinGW).
+$(ASSIMP_WIN_LIB):
+	cmake -S "$(ASSIMP_DIR)" -B "$(ASSIMP_DIR)/build-win" \
+		-DCMAKE_SYSTEM_NAME=Windows \
+		-DCMAKE_C_COMPILER=x86_64-w64-mingw32-gcc \
+		-DCMAKE_CXX_COMPILER=x86_64-w64-mingw32-g++ \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DBUILD_SHARED_LIBS=OFF \
+		-DASSIMP_BUILD_TESTS=OFF \
+		-DASSIMP_BUILD_ASSIMP_TOOLS=OFF \
+		-DASSIMP_INSTALL=OFF
+	cmake --build "$(ASSIMP_DIR)/build-win" -j$$(nproc)
+
 # Linux engine objects.
 $(LINUX_OBJ_DIR)/%.o: $(ENGINE_DIR)/src/%.cpp
 	@mkdir -p "$(@D)"
@@ -79,20 +105,20 @@ $(LINUX_GLAD_OBJ): $(ENGINE_DIR)/external/glad/src/glad.c
 # Windows release engine objects.
 $(WIN_OBJ_DIR)/%.o: $(ENGINE_DIR)/src/%.cpp
 	@mkdir -p "$(@D)"
-	$(WINCXX) $(CPPFLAGS) $(WIN_CXXFLAGS) -MMD -MP -c "$<" -o "$@"
+	$(WINCXX) $(WIN_CPPFLAGS) $(WIN_CXXFLAGS) -MMD -MP -c "$<" -o "$@"
 
 $(WIN_GLAD_OBJ): $(ENGINE_DIR)/external/glad/src/glad.c
 	@mkdir -p "$(@D)"
-	$(WINCC) $(CPPFLAGS) $(WIN_CFLAGS) -MMD -MP -c "$<" -o "$@"
+	$(WINCC) $(WIN_CPPFLAGS) $(WIN_CFLAGS) -MMD -MP -c "$<" -o "$@"
 
 # Windows debug engine objects.
 $(WIN_DEBUG_OBJ_DIR)/%.o: $(ENGINE_DIR)/src/%.cpp
 	@mkdir -p "$(@D)"
-	$(WINCXX) $(CPPFLAGS) $(WIN_DEBUG_CXXFLAGS) -MMD -MP -c "$<" -o "$@"
+	$(WINCXX) $(WIN_CPPFLAGS) $(WIN_DEBUG_CXXFLAGS) -MMD -MP -c "$<" -o "$@"
 
 $(WIN_DEBUG_GLAD_OBJ): $(ENGINE_DIR)/external/glad/src/glad.c
 	@mkdir -p "$(@D)"
-	$(WINCC) $(CPPFLAGS) $(WIN_DEBUG_CFLAGS) -MMD -MP -c "$<" -o "$@"
+	$(WINCC) $(WIN_CPPFLAGS) $(WIN_DEBUG_CFLAGS) -MMD -MP -c "$<" -o "$@"
 
 # Header dependencies.
 -include $(LINUX_OBJ:.o=.d) $(LINUX_GLAD_OBJ:.o=.d)
@@ -131,7 +157,7 @@ linux: all
 
 
 # Build all Windows release examples.
-windows: $(WIN_OBJ) $(WIN_GLAD_OBJ) $(GLFW_WIN_LIB) $(FT_WIN_LIB)
+windows: $(WIN_OBJ) $(WIN_GLAD_OBJ) $(GLFW_WIN_LIB) $(FT_WIN_LIB) $(ASSIMP_WIN_LIB)
 	@set -e; \
 	shopt -s nullglob; \
 	dirs=("$(EXAMPLES_DIR)"/*/); \
@@ -149,14 +175,14 @@ windows: $(WIN_OBJ) $(WIN_GLAD_OBJ) $(GLFW_WIN_LIB) $(FT_WIN_LIB)
 	    fi; \
 	    output="$$dir$$name.exe"; \
 	    echo "==> Building Windows release: $$base"; \
-	    $(WINCXX) $(CPPFLAGS) $(WIN_CXXFLAGS) "$$source" $(WIN_OBJ) $(WIN_GLAD_OBJ) $(WIN_LDFLAGS) $(WIN_LIBS) -o "$$output"; \
+	    $(WINCXX) $(WIN_CPPFLAGS) $(WIN_CXXFLAGS) "$$source" $(WIN_OBJ) $(WIN_GLAD_OBJ) $(WIN_LDFLAGS) $(WIN_LIBS) -o "$$output"; \
 	    built=$$((built + 1)); \
 	done; \
 	if (( built == 0 )); then echo "No buildable examples found." >&2; exit 1; fi
 
 
 # Build all Windows debug examples.
-windows-debug: $(WIN_DEBUG_OBJ) $(WIN_DEBUG_GLAD_OBJ) $(GLFW_WIN_LIB) $(FT_WIN_LIB)
+windows-debug: $(WIN_DEBUG_OBJ) $(WIN_DEBUG_GLAD_OBJ) $(GLFW_WIN_LIB) $(FT_WIN_LIB) $(ASSIMP_WIN_LIB)
 	@set -e; \
 	shopt -s nullglob; \
 	dirs=("$(EXAMPLES_DIR)"/*/); \
@@ -174,7 +200,7 @@ windows-debug: $(WIN_DEBUG_OBJ) $(WIN_DEBUG_GLAD_OBJ) $(GLFW_WIN_LIB) $(FT_WIN_L
 	    fi; \
 	    output="$$dir$${name}DEBUG.exe"; \
 	    echo "==> Building Windows debug: $$base"; \
-	    $(WINCXX) $(CPPFLAGS) $(WIN_DEBUG_CXXFLAGS) "$$source" $(WIN_DEBUG_OBJ) $(WIN_DEBUG_GLAD_OBJ) $(WIN_LDFLAGS) $(WIN_LIBS) -o "$$output"; \
+	    $(WINCXX) $(WIN_CPPFLAGS) $(WIN_DEBUG_CXXFLAGS) "$$source" $(WIN_DEBUG_OBJ) $(WIN_DEBUG_GLAD_OBJ) $(WIN_LDFLAGS) $(WIN_LIBS) -o "$$output"; \
 	    built=$$((built + 1)); \
 	done; \
 	if (( built == 0 )); then echo "No buildable examples found." >&2; exit 1; fi

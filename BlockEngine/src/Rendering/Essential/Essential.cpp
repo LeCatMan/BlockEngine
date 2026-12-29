@@ -2,7 +2,7 @@
 // glad + glfw
 
 #include "../../../external/glad/include/glad/glad.h"
-#include "../../../external/glfw-3.5.1/include/GLFW/glfw3.h"
+
 
 // ========================
 // |         VAO          |
@@ -301,9 +301,12 @@ BlockResult ShaderProgram(unsigned int *Shader, unsigned int VertexShader, unsig
     if (glGetError() != GL_NO_ERROR)
     {
         error("Failed to link shader program");
+        glDeleteProgram(*Shader); *Shader = 0;
         return BLOCK_FAILURE;
     }
 
+    VertexShader = 0;
+    FragmentShader = 0;
     int success;
     char infoLog[512];
 
@@ -351,9 +354,20 @@ BlockResult DestroyShader(unsigned int Shader)
 // ========================
 
 
-BlockResult Clip(int Type, float Near, float Far)
+/**
+ * 
+ */
+BlockResult Clip(int Type, FloatRectangle SizePosition,float Near, float Far)
 {
-
+    switch (Type)
+    {
+    case 1:
+        
+        break;
+    
+    default:
+        break;
+    }
 }
 
 

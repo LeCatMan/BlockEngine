@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../../Debugger/Logger/Logger.hpp"
+#include "../../Helpers/Logger/Logger.hpp"
 
 struct Color
 {

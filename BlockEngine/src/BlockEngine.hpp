@@ -1,6 +1,6 @@
 #pragma once
 #include "Rendering/RenderingUtilities.hpp"
-#include "Debugger/Debugger.hpp"
+#include "Helpers/Helpers.hpp"
 #include "Audio/Audio.hpp"
 #include "Inputs/Inputs.hpp"
 
@@ -9,7 +9,7 @@
 /**
  * Initialize Block Engine
  * 
- * Initializes the Debugger, Rendring, Input, and Audio systems.
+ * Initializes the Helpers, Rendring, Input, and Audio systems.
  *
  * @param Volume Master volume.
  *

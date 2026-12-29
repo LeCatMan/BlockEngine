@@ -2,7 +2,7 @@
 
 #include <vector>
 #include "../Window/Window.hpp"
-#include "../../Debugger/Logger/Logger.hpp"
+#include "../../Helpers/Logger/Logger.hpp"
 #include "../../../external/glad/include/glad/glad.h"
 #include "../../../external/glfw-3.5.1/include/GLFW/glfw3.h"
 #include "../../Assets/BlockEngine/BasicShapes/BasicShapes.hpp"

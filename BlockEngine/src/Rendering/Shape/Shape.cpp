@@ -61,7 +61,7 @@ BlockResult Shape2D::LoadShape2D(const char *VertexShaderPath, const char *Fragm
                             CreateVAO(&Windows[i].Shape2DVAO);
                             CreateVBO(Vertices, VerticesSize, &Windows[i].Shape2DVBO, PerVertexColor, false, true);
                             CreateEBO(ShapeIndices, ShapeIndicesSize, &Windows[i].Shape2DEBO);
-                            ShaderProgram(&Windows[i].Shape2DShader, Shader.VertexShader, Shader.FragmentShader);
+                            ShaderProgram(&Windows[i].Shape2DShader, Shader.VertexShaderID, Shader.FragmentShaderID);
 
                             glUseProgram(Windows[i].Shape2DShader);
                             glUniform4f(glGetUniformLocation(Windows[i].Shape2DShader, "color"), color.r, color.g, color.b, color.a);
@@ -127,7 +127,7 @@ BlockResult Shape2D::LoadEmbeddedShape2D(const char *VertexShaderSource, const c
                             CreateVAO(&Windows[i].Shape2DVAO);
                             CreateVBO(Vertices, VerticesSize, &Windows[i].Shape2DVBO, PerVertexColor, false, true);
                             CreateEBO(ShapeIndices, ShapeIndicesSize, &Windows[i].Shape2DEBO);
-                            ShaderProgram(&Windows[i].Shape2DShader, Shader.VertexShader, Shader.FragmentShader);
+                            ShaderProgram(&Windows[i].Shape2DShader, Shader.VertexShaderID, Shader.FragmentShaderID);
 
                             glUseProgram(Windows[i].Shape2DShader);
                             glUniform4f(glGetUniformLocation(Windows[i].Shape2DShader, "color"), color.r, color.g, color.b, color.a);

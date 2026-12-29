@@ -2,7 +2,7 @@
 
 #define STB_IMAGE_IMPLEMENTATION
 #include "../../../external/stb-master/stb_image.h"
-#include "../../Debugger/Logger/Logger.hpp"
+#include "../../Helpers/Logger/Logger.hpp"
 #include "../Essential/Essential.hpp"
 #include "../Shader/Shader.hpp"
 #include "../RenderingEngine/RenderingEngine.hpp"
@@ -25,7 +25,7 @@
  * @return BLOCK_SUCCESS_TRUE on success, BLOCK_SUCCESS_FALSE if already loaded,
  *  1       BLOCK_ERR_INIT_FAILED if the file can't be read, BLOCK_FAILURE if the rendering engine isn't initialized.
  */
-BlockResult Texture2D::LoadTexture2D(const char *ImagePath, BlockTextureFlags MinifyFilter, BlockTextureFlags MagnifyingFilter, bool RGBA)
+BlockResult Texture::LoadTexture(const char *ImagePath, BlockTextureFlags MinifyFilter, BlockTextureFlags MagnifyingFilter, bool RGBA)
 {
     if (RenderingInitialized)
     {
@@ -47,8 +47,8 @@ BlockResult Texture2D::LoadTexture2D(const char *ImagePath, BlockTextureFlags Mi
                 return BLOCK_ERR_INIT_FAILED;
             }
 
-            glGenTextures(1, &Texture);
-            glBindTexture(GL_TEXTURE_2D, Texture);
+            glGenTextures(1, &TextureID);
+            glBindTexture(GL_TEXTURE_2D, TextureID);
             // set the texture wrapping/filtering options
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, MinifyFilter);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, MagnifyingFilter);
@@ -88,7 +88,7 @@ BlockResult Texture2D::LoadTexture2D(const char *ImagePath, BlockTextureFlags Mi
     }
     else
     {
-        error("Cannot load Texture2D because the Rendering engine isn't Initialized");
+        error("Cannot load Texture because the Rendering engine isn't Initialized");
         return BLOCK_FAILURE;
     }
 };
@@ -107,7 +107,7 @@ BlockResult Texture2D::LoadTexture2D(const char *ImagePath, BlockTextureFlags Mi
  * @return BLOCK_SUCCESS_TRUE on success, BLOCK_SUCCESS_FALSE if already loaded,
  *         BLOCK_ERR_INIT_FAILED if the file can't be read, BLOCK_FAILURE if the rendering engine isn't initialized.
  */
-BlockResult Texture2D::LoadEmbeddedTexture2D(const char *ImageData, size_t ImageSize, BlockTextureFlags MinifyFilter, BlockTextureFlags MagnifyingFilter, bool RGBA)
+BlockResult Texture::LoadEmbeddedTexture(const char *ImageData, size_t ImageSize, BlockTextureFlags MinifyFilter, BlockTextureFlags MagnifyingFilter, bool RGBA)
 {
     if (RenderingInitialized)
     {
@@ -129,8 +129,8 @@ BlockResult Texture2D::LoadEmbeddedTexture2D(const char *ImageData, size_t Image
                 return BLOCK_ERR_INIT_FAILED;
             }
 
-            glGenTextures(1, &Texture);
-            glBindTexture(GL_TEXTURE_2D, Texture);
+            glGenTextures(1, &TextureID);
+            glBindTexture(GL_TEXTURE_2D, TextureID);
             // set the texture wrapping/filtering options
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, MinifyFilter);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, MagnifyingFilter);
@@ -170,19 +170,19 @@ BlockResult Texture2D::LoadEmbeddedTexture2D(const char *ImageData, size_t Image
     }
     else
     {
-        error("Cannot load Texture2D because the Rendering engine isn't Initialized");
+        error("Cannot load Texture because the Rendering engine isn't Initialized");
         return BLOCK_FAILURE;
     }
 };
 
 
-BlockResult Texture2D::LoadTextureMesh2D(const char *VertexShaderPath, const char *FragmentShaderPath, const float *Vertices, size_t VerticesSize, const unsigned int *MeshIndices, size_t MeshIndicesSize, size_t MeshIndicesArraySize, bool PerVertexColor, BlockTextureFlags TextureBorder, Color TextureBorderColor, Color color, Blockwindow **Window, int WindowCount)
+BlockResult Texture::LoadTextureMesh(const char *VertexShaderPath, const char *FragmentShaderPath, const float *Vertices, size_t VerticesSize, const unsigned int *MeshIndices, size_t MeshIndicesSize, size_t MeshIndicesArraySize, bool PerVertexColor, BlockTextureFlags TextureBorder, Color TextureBorderColor, Color color, Blockwindow **Window, int WindowCount)
 {
     if (RenderingInitialized)
     {
         if (IsMeshLoaded)
         {
-            warning("Cannot load Texture2DMesh because it's already loaded");
+            warning("Cannot load TextureMesh because it's already loaded");
             return BLOCK_FAILURE;
         }
         else
@@ -218,13 +218,13 @@ BlockResult Texture2D::LoadTextureMesh2D(const char *VertexShaderPath, const cha
                         }
                         else
                         {
-                            CreateVAO(&Windows[i].Texture2DVAO);
-                            CreateVBO(Vertices, VerticesSize, &Windows[i].Texture2DVBO, PerVertexColor, true, true, TextureBorder, TextureBorderColor);
-                            CreateEBO(MeshIndices, MeshIndicesSize, &Windows[i].Texture2DEBO);
-                            ShaderProgram(&Windows[i].Texture2DShader, Shader.VertexShader, Shader.FragmentShader);
+                            CreateVAO(&Windows[i].TextureVAO);
+                            CreateVBO(Vertices, VerticesSize, &Windows[i].TextureVBO, PerVertexColor, true, true, TextureBorder, TextureBorderColor);
+                            CreateEBO(MeshIndices, MeshIndicesSize, &Windows[i].TextureEBO);
+                            ShaderProgram(&Windows[i].TextureShader, Shader.VertexShaderID, Shader.FragmentShaderID);
                             IsMeshLoaded = true;
-                            glUseProgram(Windows[i].Texture2DShader);
-                            glUniform4f(glGetUniformLocation(Windows[i].Texture2DShader, "color"), color.r, color.g, color.b, color.a);
+                            glUseProgram(Windows[i].TextureShader);
+                            glUniform4f(glGetUniformLocation(Windows[i].TextureShader, "color"), color.r, color.g, color.b, color.a);
                         }
                     }
                 }
@@ -235,19 +235,19 @@ BlockResult Texture2D::LoadTextureMesh2D(const char *VertexShaderPath, const cha
     }
     else
     {
-        error("Cannot load Texture2D because the Rendering engine isn't Initialized");
+        error("Cannot load Texture because the Rendering engine isn't Initialized");
         return BLOCK_FAILURE;
     }
 }
 
 
-BlockResult Texture2D::LoadEmbeddedTextureMesh2D(const char *VertexShaderSource, const char *FragmentShaderSource, const float *Vertices, size_t VerticesSize, const unsigned int *MeshIndices, size_t MeshIndicesSize, size_t MeshIndicesArraySize, bool PerVertexColor, BlockTextureFlags TextureBorder, Color TextureBorderColor, Color color, Blockwindow **Window, int WindowCount)
+BlockResult Texture::LoadEmbeddedTextureMesh(const char *VertexShaderSource, const char *FragmentShaderSource, const float *Vertices, size_t VerticesSize, const unsigned int *MeshIndices, size_t MeshIndicesSize, size_t MeshIndicesArraySize, bool PerVertexColor, BlockTextureFlags TextureBorder, Color TextureBorderColor, Color color, Blockwindow **Window, int WindowCount)
 {
     if (RenderingInitialized)
     {
         if (IsMeshLoaded)
         {
-            warning("Cannot load Texture2DMesh because it's already loaded");
+            warning("Cannot load TextureMesh because it's already loaded");
             return BLOCK_FAILURE;
         }
         else
@@ -283,13 +283,13 @@ BlockResult Texture2D::LoadEmbeddedTextureMesh2D(const char *VertexShaderSource,
                         }
                         else
                         {
-                            CreateVAO(&Windows[i].Texture2DVAO);
-                            CreateVBO(Vertices, VerticesSize, &Windows[i].Texture2DVBO, PerVertexColor, true, true, TextureBorder, TextureBorderColor);
-                            CreateEBO(MeshIndices, MeshIndicesSize, &Windows[i].Texture2DEBO);
-                            ShaderProgram(&Windows[i].Texture2DShader, Shader.VertexShader, Shader.FragmentShader);
+                            CreateVAO(&Windows[i].TextureVAO);
+                            CreateVBO(Vertices, VerticesSize, &Windows[i].TextureVBO, PerVertexColor, true, true, TextureBorder, TextureBorderColor);
+                            CreateEBO(MeshIndices, MeshIndicesSize, &Windows[i].TextureEBO);
+                            ShaderProgram(&Windows[i].TextureShader, Shader.VertexShaderID, Shader.FragmentShaderID);
                             IsMeshLoaded = true;
-                            glUseProgram(Windows[i].Texture2DShader);
-                            glUniform4f(glGetUniformLocation(Windows[i].Texture2DShader, "color"), color.r, color.g, color.b, color.a);
+                            glUseProgram(Windows[i].TextureShader);
+                            glUniform4f(glGetUniformLocation(Windows[i].TextureShader, "color"), color.r, color.g, color.b, color.a);
                         }
                     }
                 }
@@ -300,13 +300,13 @@ BlockResult Texture2D::LoadEmbeddedTextureMesh2D(const char *VertexShaderSource,
     }
     else
     {
-        error("Cannot load Texture2D because the Rendering engine isn't Initialized");
+        error("Cannot load Texture because the Rendering engine isn't Initialized");
         return BLOCK_FAILURE;
     }
 }
 
 
-void Texture2D::Draw(int WindowNumber, BlockCamera Camera, bool WireMode, Color color, FloatVector3 Position, FloatVector3 Rotation, FloatVector3 Scale)
+void Texture::Draw(int WindowNumber, BlockCamera Camera, bool WireMode, Color color, FloatVector3 Position, FloatVector3 Rotation, FloatVector3 Scale)
 {
     glm::mat4 Transform = glm::mat4(1.0f);
 
@@ -322,15 +322,15 @@ void Texture2D::Draw(int WindowNumber, BlockCamera Camera, bool WireMode, Color 
     {
         glEnable(GL_CULL_FACE);
         glfwMakeContextCurrent(Windows[WindowNumber - 1].Window);
-        glUseProgram(Windows[WindowNumber - 1].Texture2DShader);
+        glUseProgram(Windows[WindowNumber - 1].TextureShader);
         glActiveTexture(GL_TEXTURE0);
-        glUniform1i(glGetUniformLocation(Windows[WindowNumber - 1].Texture2DShader, "Texture"), 0);
-        glUniformMatrix4fv(glGetUniformLocation(Windows[WindowNumber - 1].Texture2DShader, "Transform"), 1, GL_FALSE, glm::value_ptr(Transform));
-        glUniformMatrix4fv(glGetUniformLocation(Windows[WindowNumber - 1].Texture2DShader, "View"), 1, GL_FALSE, glm::value_ptr(Camera.GetView()));
-        glUniformMatrix4fv(glGetUniformLocation(Windows[WindowNumber - 1].Texture2DShader, "Projection"), 1, GL_FALSE, glm::value_ptr(Camera.GetProjection()));
-        glBindTexture(GL_TEXTURE_2D, Texture);
-        glUniform4f(glGetUniformLocation(Windows[WindowNumber - 1].Texture2DShader, "color"), color.r, color.g, color.b, color.a);
-        glBindVertexArray(Windows[WindowNumber - 1].Texture2DVAO);
+        glUniform1i(glGetUniformLocation(Windows[WindowNumber - 1].TextureShader, "Texture"), 0);
+        glUniformMatrix4fv(glGetUniformLocation(Windows[WindowNumber - 1].TextureShader, "Transform"), 1, GL_FALSE, glm::value_ptr(Transform));
+        glUniformMatrix4fv(glGetUniformLocation(Windows[WindowNumber - 1].TextureShader, "View"), 1, GL_FALSE, glm::value_ptr(Camera.GetView()));
+        glUniformMatrix4fv(glGetUniformLocation(Windows[WindowNumber - 1].TextureShader, "Projection"), 1, GL_FALSE, glm::value_ptr(Camera.GetProjection()));
+        glBindTexture(GL_TEXTURE_2D, TextureID);
+        glUniform4f(glGetUniformLocation(Windows[WindowNumber - 1].TextureShader, "color"), color.r, color.g, color.b, color.a);
+        glBindVertexArray(Windows[WindowNumber - 1].TextureVAO);
         glPolygonMode(GL_FRONT_AND_BACK, WireMode ? GL_LINE : GL_FILL);
         glDrawElements(GL_TRIANGLES, SizeOfMeshIndices, GL_UNSIGNED_INT, 0);
         glBindVertexArray(0);
@@ -339,17 +339,18 @@ void Texture2D::Draw(int WindowNumber, BlockCamera Camera, bool WireMode, Color 
     {
         error("Invalid parameter WindowNumber out of bounds");
     }
+    
 }
 
 
-BlockResult Texture2D::UnloadTexture2D()
+BlockResult Texture::UnloadTexture()
 {
     if (RenderingInitialized)
     {
         if (IsLoaded)
         {
-            glDeleteTextures(1, &Texture);
-            Texture = 0;
+            glDeleteTextures(1, &TextureID);
+            TextureID = 0;
             IsLoaded = false;
             rendering("Unloaded the texture");
             return BLOCK_SUCCESS_TRUE;
@@ -362,13 +363,13 @@ BlockResult Texture2D::UnloadTexture2D()
     }
     else
     {
-        error("Cannot unload Texture2D because the Rendering engine isn't Initialized");
+        error("Cannot unload Texture because the Rendering engine isn't Initialized");
         return BLOCK_FAILURE;
     }
 }
 
 
-BlockResult Texture2D::UnloadTextureMesh2D()
+BlockResult Texture::UnloadTextureMesh()
 {
     if (RenderingInitialized)
     {
@@ -377,15 +378,15 @@ BlockResult Texture2D::UnloadTextureMesh2D()
             for (int i = 0; i < count; i++)
             {
                 glfwMakeContextCurrent(Windows[i].Window);
-                DestroyShader(Windows[i].Texture2DShader);
-                DestroyVAO(Windows[i].Texture2DVAO);
-                DestroyVBO(Windows[i].Texture2DVBO);
-                DestroyEBO(Windows[i].Texture2DEBO);
+                DestroyShader(Windows[i].TextureShader);
+                DestroyVAO(Windows[i].TextureVAO);
+                DestroyVBO(Windows[i].TextureVBO);
+                DestroyEBO(Windows[i].TextureEBO);
 
-                Windows[i].Texture2DShader = 0;
-                Windows[i].Texture2DVAO = 0;
-                Windows[i].Texture2DVBO = 0;
-                Windows[i].Texture2DEBO = 0;
+                Windows[i].TextureShader = 0;
+                Windows[i].TextureVAO = 0;
+                Windows[i].TextureVBO = 0;
+                Windows[i].TextureEBO = 0;
             }
             Windows.clear();
             Windows.shrink_to_fit();
@@ -396,26 +397,26 @@ BlockResult Texture2D::UnloadTextureMesh2D()
         }
         else
         {
-            warning("The TextureMesh2D is already been unloaded!");
+            warning("The TextureMesh is already been unloaded!");
             return BLOCK_SUCCESS_FALSE;
         }
     }
     else
     {
-        error("Cannot unload Texture2D because the Rendering engine isn't Initialized");
+        error("Cannot unload Texture because the Rendering engine isn't Initialized");
         return BLOCK_FAILURE;
     }
 }
 
 
-Texture2D::~Texture2D()
+Texture::~Texture()
 {
     if (RenderingInitialized)
     {
         if (IsLoaded)
         {
-            glDeleteTextures(1, &Texture);
-            Texture = 0;
+            glDeleteTextures(1, &TextureID);
+            TextureID = 0;
             IsLoaded = false;
             rendering("Unloaded the texture");
         }
@@ -428,15 +429,15 @@ Texture2D::~Texture2D()
             for (int i = 0; i < count; i++)
             {
                 glfwMakeContextCurrent(Windows[i].Window);
-                DestroyShader(Windows[i].Texture2DShader);
-                DestroyVAO(Windows[i].Texture2DVAO);
-                DestroyVBO(Windows[i].Texture2DVBO);
-                DestroyEBO(Windows[i].Texture2DEBO);
+                DestroyShader(Windows[i].TextureShader);
+                DestroyVAO(Windows[i].TextureVAO);
+                DestroyVBO(Windows[i].TextureVBO);
+                DestroyEBO(Windows[i].TextureEBO);
 
-                Windows[i].Texture2DShader = 0;
-                Windows[i].Texture2DVAO = 0;
-                Windows[i].Texture2DVBO = 0;
-                Windows[i].Texture2DEBO = 0;
+                Windows[i].TextureShader = 0;
+                Windows[i].TextureVAO = 0;
+                Windows[i].TextureVBO = 0;
+                Windows[i].TextureEBO = 0;
             }
             Windows.clear();
             Windows.shrink_to_fit();
@@ -446,12 +447,12 @@ Texture2D::~Texture2D()
         }
         else
         {
-            warning("The TextureMesh2D is already been unloaded!");
+            warning("The TextureMesh is already been unloaded!");
         }
     }
     else
     {
-        error("Cannot unload Texture2D because the Rendering engine isn't Initialized");
+        error("Cannot unload Texture because the Rendering engine isn't Initialized");
     }
 }
 

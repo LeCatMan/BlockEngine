@@ -1,5 +1,7 @@
 #include "Shader.hpp"
+
 #include "../../../external/glad/include/glad/glad.h"
+#include "../Essential/Essential.hpp"
 #include <string.h>
 
 
@@ -27,20 +29,20 @@ BlockResult Shader2D::CreateShader2D(const char *VertexShaderSourcePath, const c
         return BLOCK_ERR_INVALID_PARAM;
     }
 
-    VertexShader = glCreateShader(GL_VERTEX_SHADER);            // creating the vertex shader.
-    glShaderSource(VertexShader, 1, &vertexshadersource, NULL); // addes the source to the shader.
-    glCompileShader(VertexShader);
+    VertexShaderID = glCreateShader(GL_VERTEX_SHADER);            // creating the vertex shader.
+    glShaderSource(VertexShaderID, 1, &vertexshadersource, NULL); // addes the source to the shader.
+    glCompileShader(VertexShaderID);
     delete[] vertexshadersource;
     vertexshadersource = nullptr;
 
     int success;
     char infoLog[512];
 
-    glGetShaderiv(VertexShader, GL_COMPILE_STATUS, &success); // checks if the shader compiled successfully.
+    glGetShaderiv(VertexShaderID, GL_COMPILE_STATUS, &success); // checks if the shader compiled successfully.
 
     if (!success)
     {
-        glGetShaderInfoLog(VertexShader, 512, NULL, infoLog);
+        glGetShaderInfoLog(VertexShaderID, 512, NULL, infoLog);
         error("Vertex shader compilation failed: %s", infoLog);
         return BLOCK_FAILURE;
     }
@@ -69,17 +71,17 @@ BlockResult Shader2D::CreateShader2D(const char *VertexShaderSourcePath, const c
         return BLOCK_ERR_INVALID_PARAM;
     }
 
-    FragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-    glShaderSource(FragmentShader, 1, &fragmentshadersource, NULL);
-    glCompileShader(FragmentShader);
+    FragmentShaderID = glCreateShader(GL_FRAGMENT_SHADER);
+    glShaderSource(FragmentShaderID, 1, &fragmentshadersource, NULL);
+    glCompileShader(FragmentShaderID);
     delete[] fragmentshadersource;
     fragmentshadersource = nullptr;
 
-    glGetShaderiv(FragmentShader, GL_COMPILE_STATUS, &success); // checks if the shader compiled successfully.
+    glGetShaderiv(FragmentShaderID, GL_COMPILE_STATUS, &success); // checks if the shader compiled successfully.
     
     if (!success)
     {
-        glGetShaderInfoLog(FragmentShader, 512, NULL, infoLog);
+        glGetShaderInfoLog(FragmentShaderID, 512, NULL, infoLog);
         error("Fragment shader compilation failed: %s", infoLog);
         return BLOCK_FAILURE;
     }
@@ -107,20 +109,20 @@ BlockResult Shader2D::CreateEmbeddedShader2D(const char *VertexShaderSource, con
     }
     strcpy(vertexshadersource, VertexShaderSource);
 
-    VertexShader = glCreateShader(GL_VERTEX_SHADER);            // creating the vertex shader.
-    glShaderSource(VertexShader, 1, &vertexshadersource, NULL); // addes the source to the shader.
-    glCompileShader(VertexShader);
+    VertexShaderID = glCreateShader(GL_VERTEX_SHADER);            // creating the vertex shader.
+    glShaderSource(VertexShaderID, 1, &vertexshadersource, NULL); // addes the source to the shader.
+    glCompileShader(VertexShaderID);
     delete[] vertexshadersource;
     vertexshadersource = nullptr;
 
     int success;
     char infoLog[512];
 
-    glGetShaderiv(VertexShader, GL_COMPILE_STATUS, &success); // checks if the shader compiled successfully.
+    glGetShaderiv(VertexShaderID, GL_COMPILE_STATUS, &success); // checks if the shader compiled successfully.
 
     if (!success)
     {
-        glGetShaderInfoLog(VertexShader, 512, NULL, infoLog);
+        glGetShaderInfoLog(VertexShaderID, 512, NULL, infoLog);
         error("Vertex shader compilation failed: %s", infoLog);
         return BLOCK_FAILURE;
     }
@@ -143,17 +145,17 @@ BlockResult Shader2D::CreateEmbeddedShader2D(const char *VertexShaderSource, con
     }
     strcpy(fragmentshadersource, FragmentShaderSource);
 
-    FragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-    glShaderSource(FragmentShader, 1, &fragmentshadersource, NULL);
-    glCompileShader(FragmentShader);
+    FragmentShaderID = glCreateShader(GL_FRAGMENT_SHADER);
+    glShaderSource(FragmentShaderID, 1, &fragmentshadersource, NULL);
+    glCompileShader(FragmentShaderID);
     delete[] fragmentshadersource;
     fragmentshadersource = nullptr;
 
-    glGetShaderiv(FragmentShader, GL_COMPILE_STATUS, &success); // checks if the shader compiled successfully.
+    glGetShaderiv(FragmentShaderID, GL_COMPILE_STATUS, &success); // checks if the shader compiled successfully.
 
     if (!success)
     {
-        glGetShaderInfoLog(FragmentShader, 512, NULL, infoLog);
+        glGetShaderInfoLog(FragmentShaderID, 512, NULL, infoLog);
         error("Fragment shader compilation failed: %s", infoLog);
         return BLOCK_FAILURE;
     }
@@ -163,6 +165,5 @@ BlockResult Shader2D::CreateEmbeddedShader2D(const char *VertexShaderSource, con
 }
 
 
-Shader2D::~Shader2D()
-{};
+Shader2D::~Shader2D(){}
 
