@@ -15,16 +15,17 @@ BUILD_DIR := $(EXAMPLES_DIR)/.build
 FT_DIR := $(ENGINE_DIR)/external/freetype-2.x.x
 FT_WIN_LIB := $(FT_DIR)/build-win/libfreetype.a
 
-# NEW: Assimp
+# Assimp
 ASSIMP_DIR := $(ENGINE_DIR)/external/assimp
 ASSIMP_WIN_LIB := $(ASSIMP_DIR)/build-win/lib/libassimp.a
 
+# Linux builds against the system Assimp (sudo apt install libassimp-dev).
 CPPFLAGS = -I"$(ENGINE_DIR)/src" \
            -I"$(ENGINE_DIR)/external/glad/include" \
            -I"$(ENGINE_DIR)/external/glfw-3.5.1/include" \
            -I"$(FT_DIR)/include"
 
-# NEW: Windows also needs the bundled Assimp headers and the generated config.h.
+# Windows builds against the checkout: bundled headers plus the generated config.h.
 WIN_CPPFLAGS = $(CPPFLAGS) \
                -I"$(ASSIMP_DIR)/include" \
                -I"$(ASSIMP_DIR)/build-win/include"
@@ -38,7 +39,6 @@ WIN_DEBUG_CFLAGS = -O0 -g
 
 LDFLAGS =
 LDLIBS =
-# NEW: -lassimp (Linux: sudo apt install libassimp-dev)
 LINUX_LIBS = -lGL -lglfw -ldl -lm -lcrypto -lfreetype -lassimp
 
 GLFW_WIN_DIR = $(ENGINE_DIR)/external/glfw-3.5.1/build-win/src
@@ -80,7 +80,7 @@ $(FT_WIN_LIB):
 		-DFT_DISABLE_HARFBUZZ=ON -DFT_DISABLE_BROTLI=ON
 	cmake --build "$(FT_DIR)/build-win"
 
-# NEW: Assimp for Windows (built once with MinGW).
+# Assimp for Windows (built once with MinGW).
 $(ASSIMP_WIN_LIB):
 	cmake -S "$(ASSIMP_DIR)" -B "$(ASSIMP_DIR)/build-win" \
 		-DCMAKE_SYSTEM_NAME=Windows \

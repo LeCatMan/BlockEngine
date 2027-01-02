@@ -5,11 +5,13 @@ WINCXX = x86_64-w64-mingw32-g++
 FT_DIR = external/freetype-2.x.x
 FT_WIN_LIB = $(FT_DIR)/build-win/libfreetype.a
 
-# NEW: Assimp
+# Assimp
 ASSIMP_DIR = external/assimp
 ASSIMP_WIN_LIB = $(ASSIMP_DIR)/build-win/lib/libassimp.a
 
-CXXFLAGS = -Isrc -Iexternal/glad/include -I$(FT_DIR)/include -I$(ASSIMP_DIR)/include
+# Linux builds against the system Assimp (sudo apt install libassimp-dev),
+# so no Assimp include path here. Mixing in the checkout's headers breaks the build.
+CXXFLAGS = -Isrc -Iexternal/glad/include -I$(FT_DIR)/include
 LDFLAGS =
 
 DEBUGFLAGS = -g -O0 -Wall -Wextra -Wshadow -Wsign-compare -D_GLIBCXX_ASSERTIONS
@@ -18,11 +20,11 @@ SANFLAGS = -fsanitize=address,undefined -fno-omit-frame-pointer
 SRC = $(shell find src -name "*.cpp")
 OBJ = $(SRC:.cpp=.o)
 
-# NEW: -lassimp (Linux: sudo apt install libassimp-dev)
 LINUXLIBS = -lGL -lglfw -ldl -lm -lcrypto -lfreetype -lassimp
 
-# NEW: assimp include (generated config.h), lib paths, and libs
+# Windows builds against the checkout: bundled headers plus the generated config.h.
 WINLIBS = -Iexternal/glfw-3.5.1/include \
+	-I$(ASSIMP_DIR)/include \
 	-I$(ASSIMP_DIR)/build-win/include \
 	-Lexternal/glfw-3.5.1/build-win/src \
 	-L$(FT_DIR)/build-win \
@@ -46,7 +48,7 @@ $(FT_WIN_LIB):
 		-DFT_DISABLE_HARFBUZZ=ON -DFT_DISABLE_BROTLI=ON
 	cmake --build $(FT_DIR)/build-win
 
-# ---------- NEW: Assimp for Windows (built once) ----------
+# ---------- Assimp for Windows (built once) ----------
 
 $(ASSIMP_WIN_LIB):
 	cmake -S $(ASSIMP_DIR) -B $(ASSIMP_DIR)/build-win \

@@ -1,8 +1,27 @@
 #pragma once
 
 #include "../Color/Color.hpp"
-#include "../Texture/Texture.hpp"
 
+#include "../../../external/glad/include/glad/glad.h"
+
+/* Texture flags. */
+typedef enum BlockTextureFlags
+{
+    // The default behavior for textures. Repeats the texture image.
+    BLOCK_TEXTURE_REPEAT = GL_REPEAT,
+    // Same as GL_REPEAT but mirrors the image with each repeat.
+    BLOCK_TEXTURE_REPEAT_MIRRORED = GL_MIRRORED_REPEAT,
+    // Clamps the coordinates between 0 and 1, stretching the edge pixels.
+    BLOCK_TEXTURE_CLAMP_TO_EDGE = GL_CLAMP_TO_EDGE,
+    // Coordinates outside the range use a user-specified border color.
+    BLOCK_TEXTURE_CLAMP_TO_BORDER = GL_CLAMP_TO_BORDER,
+
+    BLOCK_TEXTURE_MIN_FILTER = GL_TEXTURE_MIN_FILTER,
+    BLOCK_TEXTURE_MAG_FILTER = GL_TEXTURE_MAG_FILTER,
+
+    BLOCK_NEAREST = GL_NEAREST,
+    BLOCK_LINEAR = GL_LINEAR
+} BlockTextureFlags;
 
 // ========================
 // |         VAO          |

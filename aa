@@ -1,0 +1,79 @@
+>>> i have done it i will try to remake my engine in rust should i /
+Yes, it is possible to remake your 3D engine in Rust. If you have any
+specific questions or need further assistance, feel free to ask!
+
+>>> why would i remake it there ?
+If you are interested in modifying your 3D engine in Rust, here are a few
+reasons:
+
+1. **Language Support**: Rust has strong support for modern languages such
+as C, C++, and Rust. Rust is a statically typed language, which makes it
+easier to write efficient and robust code.
+
+2. **Performance**: Rust's performance is generally better than C or C++.
+As a result, Rust can handle more complex tasks and optimize code more
+effectively.
+
+3. **Community and Support**: Rust has a large and active community, which
+means you can ask questions and get help from other developers who have
+experience with the language.
+
+4. **Cross-Platform Support**: Rust is a language that can be compiled to
+different platforms, including Windows, macOS, Linux, and more.
+
+5. **Libraries and Frameworks**: Rust has a vast ecosystem of libraries
+and frameworks, such as Rust's standard library, the standard library of
+Rust for game development, and many third-party libraries.
+
+In summary, while it may seem like you're creating a new game engine in
+Rust, it is a good idea to choose the language and set it up to take
+advantage of its strengths.
+
+>>> well c and some c++ are the backbone of my engine and i don't see how rust w
+... ould make the engine faster
+That's a good question! Rust is a strongly typed language, which means
+that it can be compiled to different platforms, including Windows, macOS,
+Linux, and more. Additionally, Rust's performance is generally better than
+C or C++. However, as a game engine, you may want to optimize the
+performance of your code to better handle the demands of the game.
+
+Here are a few tips:
+
+1. **Optimize Memory**: Rust's memory management is more efficient than C
+or C++. You can use Rust's vector and array types to manage memory more
+effectively.
+
+2. **Use SIMD**: Rust has built-in support for SIMD (Single Instruction,
+Multiple Data) operations, which can be used to perform certain operations
+on data.
+
+3. **Use C-compatible APIs**: If you need to interact with existing code,
+you may want to use C-compatible APIs. For example, you can use C's OpenGL
+or SDL libraries to work with 3D graphics.
+
+4. **Optimize Algorithms**: Rust's performance can be improved by using
+more efficient algorithms and data structures. For example, you can use a
+custom data structure to store and manage your game objects.
+
+5. **Use Profiling and Optimization Tools**: You can use profiling tools
+to identify and optimize the performance of your code. Tools like `cargo
+build --profile debug` can help you identify performance bottlenecks in
+your code.
+
+In summary, while Rust is a strong language, it is not a language that can
+be compiled to different platforms. However, Rust's performance is
+generally better than C or C++. If you need to optimize the performance of
+your code, you may want to consider using a language that has built-in
+support for SIMD, C-compatible APIs, or profiling and optimization tools.
+
+>>> you said rust is compatible
+Yes, Rust is indeed a language that is compatible with C. Rust is a
+statically typed language, which means that it can be compiled to
+different platforms, including Windows, macOS, Linux, and more.
+Additionally, Rust's performance is generally better than C or C++.
+However, as a game engine, you may want to optimize the performance of
+your code to better handle the demands of the game.
+
+Here are some tips:
+
+1. **Optimize Memory**: Rust's memory management is^C>>> Send a message

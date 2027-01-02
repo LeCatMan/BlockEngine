@@ -1,7 +1,6 @@
 #include "Essential.hpp"
-// glad + glfw
 
-#include "../../../external/glad/include/glad/glad.h"
+
 
 
 // ========================
@@ -265,7 +264,7 @@ BlockResult ShaderProgram(unsigned int *Shader, unsigned int VertexShader, unsig
     }
 
     *Shader = glCreateProgram();
-    if (glGetError() != GL_NO_ERROR)
+    if (*Shader == 0)
     {
         error("Failed to create shader program");
         return BLOCK_FAILURE;
@@ -275,48 +274,37 @@ BlockResult ShaderProgram(unsigned int *Shader, unsigned int VertexShader, unsig
     if (glGetError() != GL_NO_ERROR)
     {
         error("Failed to attach vertex shader");
+        glDeleteProgram(*Shader); *Shader = 0;
         return BLOCK_FAILURE;
     }
     glAttachShader(*Shader, FragmentShader);
     if (glGetError() != GL_NO_ERROR)
     {
         error("Failed to attach fragment shader");
-        return BLOCK_FAILURE;
-    }
-
-    glDeleteShader(VertexShader);
-    if (glGetError() != GL_NO_ERROR)
-    {
-        error("Failed to delete vertex shader");
-        return BLOCK_FAILURE;
-    }
-    glDeleteShader(FragmentShader);
-    if (glGetError() != GL_NO_ERROR)
-    {
-        error("Failed to delete fragment shader");
-        return BLOCK_FAILURE;
-    }
-
-    glLinkProgram(*Shader);
-    if (glGetError() != GL_NO_ERROR)
-    {
-        error("Failed to link shader program");
         glDeleteProgram(*Shader); *Shader = 0;
         return BLOCK_FAILURE;
     }
 
-    VertexShader = 0;
-    FragmentShader = 0;
-    int success;
+    // Link first; the shader objects have to stay alive until it's done.
+    glLinkProgram(*Shader);
+
+    int success = 0;
     char infoLog[512];
-
     glGetProgramiv(*Shader, GL_LINK_STATUS, &success);
-
     if (!success)
     {
         glGetProgramInfoLog(*Shader, 512, NULL, infoLog);
-        printf("Shader linking failed: %s\n", infoLog);
+        error("Shader linking failed: %s", infoLog);
+        glDeleteProgram(*Shader);
+        *Shader = 0;
+        return BLOCK_FAILURE;
     }
+
+    // The program is linked, so the shader objects aren't needed anymore.
+    glDetachShader(*Shader, VertexShader);
+    glDetachShader(*Shader, FragmentShader);
+    glDeleteShader(VertexShader);
+    glDeleteShader(FragmentShader);
 
     while ((GError = glGetError()) != GL_NO_ERROR)
     {
@@ -368,10 +356,5 @@ BlockResult Clip(int Type, FloatRectangle SizePosition,float Near, float Far)
     default:
         break;
     }
+    return BLOCK_SUCCESS_TRUE;
 }
-
-
-
-
-
-

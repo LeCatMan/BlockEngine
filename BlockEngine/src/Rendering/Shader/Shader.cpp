@@ -1,6 +1,6 @@
 #include "Shader.hpp"
 
-#include "../../../external/glad/include/glad/glad.h"
+
 #include "../Essential/Essential.hpp"
 #include <string.h>
 
@@ -86,8 +86,17 @@ BlockResult Shader2D::CreateShader2D(const char *VertexShaderSourcePath, const c
         return BLOCK_FAILURE;
     }
 
-    return BLOCK_SUCCESS_TRUE;
     #pragma endregion
+
+    if (ShaderProgram(&ShaderID, VertexShaderID, FragmentShaderID) < 0)
+    {
+        error("Failed to create shader program");
+        return BLOCK_FAILURE;
+    }
+    VertexShaderID = 0;
+    FragmentShaderID = 0;
+
+    return BLOCK_SUCCESS_TRUE;
 }
 
 
@@ -160,8 +169,17 @@ BlockResult Shader2D::CreateEmbeddedShader2D(const char *VertexShaderSource, con
         return BLOCK_FAILURE;
     }
 
-    return BLOCK_SUCCESS_TRUE;
     #pragma endregion
+
+    if (ShaderProgram(&ShaderID, VertexShaderID, FragmentShaderID) < 0)
+    {
+        error("Failed to create shader program");
+        return BLOCK_FAILURE;
+    }
+    VertexShaderID = 0;
+    FragmentShaderID = 0;
+
+    return BLOCK_SUCCESS_TRUE;
 }
 
 
